@@ -527,7 +527,6 @@ input[type=number] { -moz-appearance: textfield; }
 @media (prefers-reduced-motion: no-preference) {
   .view.enter > * { animation: oc-in .32s ease both; }
   .dlg { animation: oc-pop .2s cubic-bezier(.2, .7, .2, 1) both; }
-  @keyframes oc-rise { from { opacity: 0; transform: translateY(16px); } }
   @keyframes oc-in { from { opacity: 0; transform: translateY(6px); } }
   @keyframes oc-pop { from { opacity: 0; transform: translateY(8px) scale(.985); } }
 }
@@ -561,41 +560,59 @@ input[type=number] { -moz-appearance: textfield; }
 }
 
 
-/* Sign-in page: the site at sunrise behind, the form on a white card */
-.signin { position: relative; min-height: 100vh; min-height: 100svh; overflow: hidden; color: #fff; background: #0a1d3a; display: flex; flex-direction: column; }
-.signin-sky { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; pointer-events: none; }
-.signin-top { position: relative; width: 100%; max-width: 1240px; margin: 0 auto; padding: 22px 28px; display: flex; align-items: center; gap: 14px; }
+/* Sign-in page: two Orascom project photos on the left, the form on a navy panel on the right */
+.signin { min-height: 100vh; min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(440px, 36%); background: #0a1d3a; color: #fff; }
+.signin-photos { position: sticky; top: 0; height: 100vh; height: 100svh; display: grid; grid-template-rows: 58fr 42fr; gap: 4px; background: #0a1d3a; }
+.signin-photos figure { position: relative; margin: 0; min-height: 0; overflow: hidden; }
+.signin-photos img { display: block; width: 100%; height: 100%; object-fit: cover; filter: saturate(.92) contrast(1.03); }
+.ph-gem img { object-position: 40% 28%; }
+.ph-scct img { object-position: 50% 42%; }
+.signin-photos figure::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to top, rgba(5, 12, 28, .66), rgba(5, 12, 28, 0) 40%), rgba(10, 29, 58, .08); }
+.signin-photos figcaption { position: absolute; left: 24px; bottom: 18px; z-index: 1; display: grid; gap: 3px; text-shadow: 0 1px 2px rgba(0, 0, 0, .45); }
+.signin-photos figcaption b { font: 700 19px/1.1 var(--f-cond); color: #fff; }
+.signin-photos figcaption span { font-size: 13px; color: #d9e2ee; }
+.signin-side { min-width: 0; display: flex; flex-direction: column; }
+.signin-top { padding: 20px 40px; display: flex; align-items: center; gap: 14px; }
 .signin-top .brand-logo { background: #fff; border-radius: 8px; padding: 6px 10px; display: inline-flex; }
 .signin-top .brand-logo img { height: 22px; display: block; }
-.signin-unit { font: 700 18px/1 var(--f-cond); }
-.signin-back { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; color: #e3eaf3; text-decoration: none; font-weight: 600; font-size: 14px; padding: 8px 12px; border-radius: 99px; border: 1px solid rgba(255, 255, 255, .2); }
+.signin-unit { font: 700 18px/1 var(--f-cond); white-space: nowrap; }
+.signin-back { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; color: #e3eaf3; text-decoration: none; font-weight: 600; font-size: 14px; padding: 0 14px; border-radius: 99px; border: 1px solid rgba(255, 255, 255, .22); white-space: nowrap; }
 .signin-back:hover { background: rgba(255, 255, 255, .1); color: #fff; }
-.signin-main { position: relative; flex: 1; width: 100%; max-width: 1240px; margin: 0 auto; padding: 24px 28px 60px; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 40px; }
-.signin-intro { flex: 1 1 440px; min-width: 0; padding-top: 30px; }
-.signin-intro h1 { margin: 0; font: 700 78px/.95 var(--f-cond); color: #fff; }
-.signin-intro p { margin: 18px 0 0; font-size: 18px; color: #dfe6f0; max-width: 40ch; }
-.signin-types { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 28px; }
-.signin-types span { display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 99px; background: rgba(10, 29, 58, .35); font-size: 14px; }
+.signin-main { flex: 1; padding: 4px 40px 28px; display: flex; flex-direction: column; justify-content: center; gap: 22px; }
+.signin-intro, .signin-col { width: 100%; max-width: 470px; }
+.signin-intro h1 { margin: 0; font: 700 46px/1 var(--f-cond); color: #fff; }
+.signin-intro p { margin: 10px 0 0; font-size: 16px; color: #dfe6f0; }
+.signin-types { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+.signin-types span { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 99px; background: rgba(255, 255, 255, .08); font-size: 14px; }
 .signin-types i { width: 9px; height: 9px; border-radius: 2px; }
-.signin-col { flex: 0 1 440px; min-width: 300px; }
-.signin-card { background: #fff; color: var(--ink); border-radius: 16px; padding: 30px 30px 26px; box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .6); display: grid; gap: 14px; }
+.signin-card { background: #fff; color: var(--ink); border-radius: 14px; padding: 24px 26px 20px; box-shadow: 0 24px 50px -28px rgba(0, 0, 0, .7); display: grid; gap: 12px; }
 .signin-card h2 { margin: 0; font: 700 32px/1 var(--f-cond); }
 .signin-card h2 + p { margin: 8px 0 0; }
 .signin-note { margin: 0; border-top: 1px solid var(--line-soft); padding-top: 14px; font-size: 13.5px; color: var(--muted); }
-.signin-off { margin: 14px 4px 0; font-size: 13.5px; color: #fff; text-shadow: 0 1px 2px rgba(5, 12, 28, .85), 0 0 14px rgba(5, 12, 28, .55); }
-@media (prefers-reduced-motion: no-preference) {
-  .signin-intro, .signin-col { animation: oc-rise .8s cubic-bezier(.2, .7, .2, 1) both; }
-  .signin-col { animation-delay: .12s; }
-}
-@media (max-width: 860px) {
-  .signin-top { padding: 16px; }
+.signin-off { margin: 12px 4px 0; font-size: 13.5px; color: #c3cfde; }
+@media (min-width: 1000px) and (max-width: 1279px) {
+  .signin-top { padding: 18px 28px; }
+  .signin-main { padding: 4px 28px 24px; }
   .signin-back span { display: none; }
-  .signin-main { padding: 8px 16px 40px; gap: 22px; }
-  .signin-intro { padding-top: 6px; flex-basis: 100%; }
-  .signin-intro h1 { font-size: 44px; }
-  .signin-intro p { font-size: 16px; margin-top: 10px; }
-  .signin-types { margin-top: 16px; }
-  .signin-col { min-width: 0; flex-basis: 100%; }
+  .signin-back { width: 44px; height: 44px; padding: 0; justify-content: center; }
+}
+@media (max-width: 999px) {
+  .signin { display: flex; flex-direction: column; }
+  .signin-side { display: contents; }
+  .signin-top { order: 0; padding: 14px 16px; }
+  .signin-back span { display: none; }
+  .signin-back { width: 44px; height: 44px; padding: 0; justify-content: center; }
+  .signin-photos { order: 1; position: relative; height: 190px; grid-template-rows: none; grid-template-columns: 1fr 1fr; gap: 3px; }
+  .signin-photos figcaption { left: 12px; right: 10px; bottom: 10px; }
+  .signin-photos figcaption b { font-size: 14px; }
+  .signin-photos figcaption span { font-size: 12px; }
+  .ph-gem img { object-position: 38% 40%; }
+  .ph-scct img { object-position: 22% 45%; }
+  .signin-main { order: 2; padding: 22px 16px 40px; gap: 22px; justify-content: flex-start; }
+  .signin-intro, .signin-col { max-width: none; }
+  .signin-intro h1 { font-size: 40px; }
+  .signin-intro p { font-size: 15px; margin-top: 8px; }
+  .signin-types { margin-top: 14px; }
   .signin-card { padding: 22px 18px; }
 }
 

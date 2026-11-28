@@ -80,7 +80,13 @@ function gate() {
   const cloud = !!CFG.supabaseUrl;
   $("#root").innerHTML = `
   <div class="signin">
-    <img class="signin-sky" src="../assets/sunrise.svg" alt="">
+    <div class="signin-photos">
+      <figure class="ph-gem"><img src="assets/photos/gem-1366.jpg" srcset="assets/photos/gem-760.jpg 760w, assets/photos/gem-1366.jpg 1366w" sizes="(max-width: 999px) 50vw, 60vw" width="1366" height="768" alt="" decoding="async">
+        <figcaption><b>Grand Egyptian Museum</b><span>Giza, Egypt</span></figcaption></figure>
+      <figure class="ph-scct"><img src="assets/photos/scct-918.jpg" srcset="assets/photos/scct-560.jpg 560w, assets/photos/scct-918.jpg 918w" sizes="(max-width: 999px) 50vw, 60vw" width="918" height="512" alt="" decoding="async">
+        <figcaption><b>Suez Canal Container Terminal</b><span>Port Said, Egypt</span></figcaption></figure>
+    </div>
+    <div class="signin-side">
     <header class="signin-top">
       <span class="brand-logo"><img src="assets/orascom-logo.png" alt="Orascom Construction"></span><span class="signin-unit">Corporate HSE</span>
       <a class="signin-back" href="../start/" aria-label="All HSE systems">${ICON.back}<span>All HSE systems</span></a>
@@ -107,6 +113,7 @@ function gate() {
         <p class="signin-off">After the first sign-in the system works on site without internet.</p>
       </div>
     </main>
+    </div>
   </div>`;
   $("#demo").onclick = async () => {
     const btn = $("#demo"); btn.disabled = true; btn.textContent = "Loading sample data…";
