@@ -1,7 +1,7 @@
 {
   "name": "OC HSE Audit",
   "short_name": "HSE Audit",
-  "description": "Corporate HSE audits for Orascom Construction projects.",
+  "description": "Corporate HSE Audits for Orascom Construction projects.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

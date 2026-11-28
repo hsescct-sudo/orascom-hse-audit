@@ -28,7 +28,12 @@
     :focus-visible { outline: 3px solid #ffd27a; outline-offset: 3px; }
 
     .page { position: relative; min-height: 100vh; min-height: 100svh; overflow: hidden; display: flex; flex-direction: column; }
-    .sky { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; pointer-events: none; }
+    /* two Orascom projects, faded into the navy: GEM on the left, the Suez Canal Container Terminal on the right */
+    .bg { position: absolute; inset: 0; overflow: hidden; pointer-events: none; background: var(--night); isolation: isolate; }
+    .bg img { position: absolute; top: 0; width: 64%; height: 100%; object-fit: cover; mix-blend-mode: luminosity; opacity: .16; }
+    .bg-a { left: 0; object-position: 40% 30%; -webkit-mask-image: linear-gradient(90deg, #000 56%, transparent); mask-image: linear-gradient(90deg, #000 56%, transparent); }
+    .bg-b { right: 0; object-position: 35% 45%; -webkit-mask-image: linear-gradient(90deg, transparent, #000 44%); mask-image: linear-gradient(90deg, transparent, #000 44%); }
+    .bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10, 29, 58, .35), rgba(10, 29, 58, 0) 28%, rgba(10, 29, 58, 0) 72%, rgba(10, 29, 58, .7)); }
     .wrap { position: relative; width: 100%; max-width: 1240px; margin: 0 auto; padding: 0 28px; }
 
     header.wrap { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding-top: 22px; }
@@ -83,6 +88,9 @@
     /* the prism turning is the one thing that moves on this page */
     @media (prefers-reduced-motion: reduce) { .prism, .shade { transition: none; } }
     @media (max-width: 860px) {
+      .bg img { width: 100%; height: 58%; }
+      .bg .bg-a { object-position: 40% 40%; -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent); mask-image: linear-gradient(180deg, #000 70%, transparent); }
+      .bg .bg-b { top: auto; bottom: 0; object-position: 30% 50%; -webkit-mask-image: linear-gradient(180deg, transparent, #000 30%); mask-image: linear-gradient(180deg, transparent, #000 30%); }
       h1 { font-size: 56px; }
       .stage { height: 470px; flex-basis: 100%; }
       .stage-in { transform: scale(.82); transform-origin: 50% 0; }
@@ -97,7 +105,10 @@
 </head>
 <body>
   <div class="page">
-    <img class="sky" src="../assets/sunrise.svg" alt="">
+    <div class="bg" aria-hidden="true">
+      <img class="bg-a" src="../assets/photos/gem-1366.jpg" srcset="../assets/photos/gem-760.jpg 760w, ../assets/photos/gem-1366.jpg 1366w" sizes="(max-width: 860px) 100vw, 64vw" alt="" decoding="async">
+      <img class="bg-b" src="../assets/photos/scct-918.jpg" srcset="../assets/photos/scct-560.jpg 560w, ../assets/photos/scct-918.jpg 918w" sizes="(max-width: 860px) 100vw, 64vw" alt="" decoding="async">
+    </div>
     <header class="wrap">
       <span class="logo"><img src="../audit/assets/orascom-logo.png" alt="Orascom Construction"></span>
       <span class="unit">Corporate HSE</span>
@@ -106,7 +117,7 @@
 
     <main class="wrap">
       <div class="intro">
-        <h1>Corporate HSE audits</h1>
+        <h1>Corporate HSE Audits</h1>
         <p class="lead">Flash checks, full HSE audits and lifting assessments. One system and one sign-in.</p>
         <div class="picks" role="group" aria-label="Audit types">
           <button type="button" class="pick" data-k="0" aria-pressed="true"><i style="background:var(--warn)"></i><span><b>Flash Audit</b><small>Quick site checks, form F-HSE-0075</small></span></button>

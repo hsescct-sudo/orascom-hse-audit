@@ -1,4 +1,4 @@
-# Corporate HSE audits, Orascom Construction
+# Corporate HSE Audits, Orascom Construction
 
 سيستم واحد لأوديتات الـ HSE على كل المشاريع، فيه تلات أنواع:
 
