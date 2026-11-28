@@ -10,7 +10,7 @@ import { voiceSupported, voiceLang, setVoiceLang, LANGS } from "../voice.js";
 export const VERSION = "1.0.0";
 export async function render(ctx) {
   const { view, module: mod } = ctx;
-  setTitle("Settings", "System and this device");
+  setTitle("Settings");
   const admin = M.isAdmin();
   const mode = await S.meta("mode");
   const st = S.settings();
@@ -61,7 +61,7 @@ export async function render(ctx) {
     </section>
     ${mode === "cloud" ? `<section class="panel"><div class="panel-h"><h2>Presentation data</h2><span class="muted">For a demo to management</span></div>
       ${dc.total ? `<p><b>Presentation data is on the server:</b> ${dc.audits} audits, ${dc.ncrs} NCRs${st.demo ? `, added ${esc(String(st.demo.loaded_at || "").slice(0, 10))} by ${esc(st.demo.by || "")}` : ""}. Every user sees it. E-mail reminders stay off until you remove it.</p>
-        <div class="row" style="margin-top:10px"><button class="btn danger" type="button" id="demo-del">Remove presentation data</button></div>`
+        <div class="row" style="margin-top:10px"><button class="btn del" type="button" id="demo-del">Remove presentation data</button></div>`
       : `<p class="small">Adds realistic audits, NCRs, good practices and plans on all company projects, so the dashboards and registers are full for a presentation. Your auditors are used as the auditors. E-mail reminders turn off. After the presentation, remove all of it with one button. Your real records are not changed.</p>
         <div class="row" style="margin-top:10px"><button class="btn" type="button" id="demo-add">Add presentation data</button></div>`}
     </section>` : ""}
@@ -96,7 +96,7 @@ export async function render(ctx) {
       </div>
       <label class="tick" style="margin-top:10px"><input type="checkbox" id="dd-plan">Also delete the audit plan for this type and year</label>
       <p class="small" id="dd-n" style="margin:10px 0"></p>
-      <div class="row"><button class="btn danger" type="button" id="dd-go">Delete</button></div>
+      <div class="row"><button class="btn del" type="button" id="dd-go">Delete</button></div>
     </section>
     <section class="panel" id="deleted"><div class="panel-h"><h2>Deleted records</h2><span class="muted">Bring back anything deleted by mistake</span></div>
       ${(() => { const bs = M.deletedBatches(); return bs.length ? `<div class="stack" style="gap:10px">${bs.map(b => `<div class="row" style="justify-content:space-between;gap:12px;border-top:1px solid var(--line-soft);padding-top:10px">

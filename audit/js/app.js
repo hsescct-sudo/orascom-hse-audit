@@ -207,7 +207,7 @@ function frame() {
     <div class="main">
       <div id="samplebar"></div>
       <header class="topbar">
-        <div class="tt"><span class="crumb" id="crumb"></span><h1 id="title"></h1></div>
+        <div class="tt"><h1 id="title"></h1><span class="crumb" id="crumb"></span></div>
         <div class="spacer"></div>
         <div id="actions" class="row"></div>
         <div id="sync-top"></div>
@@ -292,7 +292,7 @@ export async function leaveDemo() {
 }
 
 // ---------- routing ----------
-export function setTitle(title, crumb = "") { $("#title").textContent = title; $("#crumb").textContent = crumb; document.title = `${title} | OC HSE Audit`; }
+export function setTitle(title, crumb = "") { $("#title").textContent = title; $("#crumb").textContent = crumb; $("#crumb").hidden = !crumb; document.title = `${title} | OC HSE Audit`; }
 export function setActions(html) { $("#actions").innerHTML = html || ""; return $("#actions"); }
 
 async function route() {

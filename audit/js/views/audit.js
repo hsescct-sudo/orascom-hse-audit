@@ -182,7 +182,7 @@ export async function render(ctx) {
         </div>
         ${M.canEditDetails(a) || M.canDeleteAudit(a) ? `<div class="row allow-ro" style="margin-top:14px">
           ${M.canEditDetails(a) ? `<button class="btn sm" type="button" id="ed-det" data-ro-ok>${ICON.edit || ""}<span>Change project or auditors</span></button>` : ""}
-          ${M.canDeleteAudit(a) ? `<button class="btn sm danger" type="button" id="del-aud" data-ro-ok>Delete this audit</button>` : ""}</div>` : ""}
+          ${M.canDeleteAudit(a) ? `<button class="btn sm del" type="button" id="del-aud" data-ro-ok style="margin-inline-start:auto">Delete this audit</button>` : ""}</div>` : ""}
       </section>
       ${people("auditors", d.peopleLabel, "Name and position")}
       ${d.hasMeetings ? people("attendees", "Key people at the meeting", "From the project team") : ""}

@@ -8,7 +8,7 @@ import { startAudit } from "../widgets.js";
 export async function render(ctx) {
   const { module: mod, def, view } = ctx;
   const me = M.me();
-  setTitle(`Hello, ${me.name.split(" ")[0]}`, `${def.name}, my audits`);
+  setTitle("My audits", def.name);
   const today = todayISO(), y = +today.slice(0, 4), m = +today.slice(5, 7);
   const mine = p => p.lead_id === me.id || (p.team_ids || []).includes(me.id) || M.canApprove();
   const drafts = M.audits(mod).filter(a => a.status === "draft" && (a.lead_id === me.id || a.created_by === me.id || M.canApprove()));

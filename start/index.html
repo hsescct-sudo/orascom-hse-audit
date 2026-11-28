@@ -80,15 +80,7 @@
 
     footer.wrap { padding-bottom: 22px; font-size: 14px; color: var(--soft); }
 
-    @media (prefers-reduced-motion: no-preference) {
-      .float { animation: hover 6s ease-in-out infinite alternate; }
-      .in { animation: rise .9s cubic-bezier(.2, .7, .2, 1) both; }
-      .stage.in { animation-delay: .12s; }
-    }
-    @keyframes hover { from { transform: translateY(-8px); } to { transform: translateY(8px); } }
-    /* hold still while the pointer or keyboard is on it, so the button is easy to hit */
-    .stage:hover .float, .stage:focus-within .float { animation-play-state: paused; }
-    @keyframes rise { from { opacity: 0; transform: translateY(22px); } }
+    /* the prism turning is the one thing that moves on this page */
     @media (prefers-reduced-motion: reduce) { .prism, .shade { transition: none; } }
     @media (max-width: 860px) {
       h1 { font-size: 56px; }
@@ -113,7 +105,7 @@
     </header>
 
     <main class="wrap">
-      <div class="intro in">
+      <div class="intro">
         <h1>Corporate HSE audits</h1>
         <p class="lead">Flash checks, full HSE audits and lifting assessments. One system and one sign-in.</p>
         <div class="picks" role="group" aria-label="Audit types">
@@ -124,7 +116,7 @@
         <nav class="links" aria-label="Administration"><a href="../audit/#/settings">Settings</a><a href="../audit/#/team">Auditors and users</a><a href="../audit/#/projects">Projects</a></nav>
       </div>
 
-      <div class="stage in" id="stage">
+      <div class="stage" id="stage">
         <div class="ground" aria-hidden="true"></div>
         <div class="stage-in">
           <div class="float">

@@ -69,7 +69,7 @@ export async function excelReport(a) {
       r++;
     };
     line("Project", `${p.name} (${p.code})`, d.dateLabel, fmtDate(a.date));
-    line("Ref", a.ref, d.scoreLabel, `${fmtScore(sc.total)} ${sc.grade ? "· " + sc.grade.label : ""}`);
+    line("Ref", a.ref, d.scoreLabel, `${fmtScore(sc.total)}${sc.grade ? ` (${sc.grade.label})` : ""}`);
     if (d.id === "full") {
       const prev = M.previousScore(a), corr = M.correctionPct(a);
       line("Current manpower", a.manpower || "", "Previous audit score", prev == null ? "First audit" : fmtScore(prev));

@@ -86,7 +86,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .main { min-width: 0; display: flex; flex-direction: column; }
 .topbar { position: sticky; top: 0; z-index: 20; background: rgba(238,242,246,.94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); padding: 14px 28px; display: flex; align-items: center; gap: 16px; min-height: 68px; }
 .topbar h1 { font-size: 24px; }
-.topbar .crumb { color: var(--muted); font-size: 13px; display: block; font-family: var(--f-body); font-weight: 500; }
+.topbar .crumb { color: var(--muted); font-size: 13px; display: block; font-family: var(--f-body); font-weight: 500; margin-top: 2px; }
 .topbar .spacer { flex: 1; }
 .topbar .tt { min-width: 0; }
 input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
@@ -112,6 +112,8 @@ input[type=number] { -moz-appearance: textfield; }
 .btn.ghost { background: transparent; border-color: transparent; }
 .btn.ghost:hover { background: rgba(0,56,118,.06); }
 .btn.danger { background: var(--g-red); border-color: var(--g-red); color: #fff; }
+.btn.del { background: #fff; border-color: #e6bdb9; color: #b3261e; }
+.btn.del:hover { background: #fcf1f0; border-color: #b3261e; }
 .btn.sm { min-height: 34px; padding: 0 12px; font-size: 14px; }
 .btn.lg { min-height: 52px; padding: 0 22px; font-size: 16px; }
 .btn[disabled] { opacity: .5; cursor: not-allowed; }
@@ -580,7 +582,7 @@ input[type=number] { -moz-appearance: textfield; }
 .signin-card h2 { margin: 0; font: 700 32px/1 var(--f-cond); }
 .signin-card h2 + p { margin: 8px 0 0; }
 .signin-note { margin: 0; border-top: 1px solid var(--line-soft); padding-top: 14px; font-size: 13.5px; color: var(--muted); }
-.signin-off { margin: 14px 4px 0; font-size: 13.5px; color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, .6); }
+.signin-off { margin: 14px 4px 0; font-size: 13.5px; color: #fff; text-shadow: 0 1px 2px rgba(5, 12, 28, .85), 0 0 14px rgba(5, 12, 28, .55); }
 @media (prefers-reduced-motion: no-preference) {
   .signin-intro, .signin-col { animation: oc-rise .8s cubic-bezier(.2, .7, .2, 1) both; }
   .signin-col { animation-delay: .12s; }
@@ -624,3 +626,14 @@ label.btn { cursor: pointer; }
 @media (prefers-reduced-motion: no-preference) { .vmic.on { animation: vpulse 1.2s ease-in-out infinite; } }
 @keyframes vpulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(200, 40, 40, .45); } 50% { box-shadow: 0 0 0 8px rgba(200, 40, 40, 0); } }
 @media (max-width: 860px) { .ck-row .vwrap { grid-column: 1 / -1; } }
+
+/* touch screens: every control at least 44px to the finger */
+@media (pointer: coarse) {
+  .btn.sm { min-height: 44px; }
+  .seg button { min-height: 40px; }
+  .vmic { width: 40px; height: 40px; bottom: 6px; }
+  .vwrap > textarea { padding-right: 52px; }
+  .photos .ph button { width: 32px; height: 32px; }
+  .photos .ph button::after { content: ""; position: absolute; inset: -6px; }
+  .tbl td.c-sel input, .tbl th.c-sel input { width: 24px; height: 24px; }
+}

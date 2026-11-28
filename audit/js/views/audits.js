@@ -14,7 +14,7 @@ export async function render(ctx) {
   const sel = new Set();
   let bar = null;
   if (M.canEdit()) {
-    bar = setActions(`${canSel ? `<button class="btn danger" type="button" id="delsel" hidden>Delete</button>` : ""}${def.binary ? `<a class="btn" href="${link("import")}" id="upxl">${ICON.xls}<span>Upload Excel</span></a>` : ""}<button class="btn primary" type="button" id="new">${ICON.plus}<span>${esc(def.startLabel)}</span></button>`);
+    bar = setActions(`${canSel ? `<button class="btn del" type="button" id="delsel" hidden>Delete</button>` : ""}${def.binary ? `<a class="btn" href="${link("import")}" id="upxl">${ICON.xls}<span>Upload Excel</span></a>` : ""}<button class="btn primary" type="button" id="new">${ICON.plus}<span>${esc(def.startLabel)}</span></button>`);
     bar.querySelector("#new").onclick = () => startAudit(mod);
   }
   const selBtn = () => { const b = bar && bar.querySelector("#delsel"); if (!b) return; b.hidden = !sel.size; b.textContent = `Delete ${sel.size} audit${sel.size === 1 ? "" : "s"}`; };

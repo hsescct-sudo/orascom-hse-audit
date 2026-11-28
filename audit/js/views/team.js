@@ -11,7 +11,7 @@ const APP_URL = () => (window.HSE_AUDIT_CONFIG || {}).publicUrl || location.href
 
 export async function render(ctx) {
   const { view } = ctx;
-  setTitle("Auditors and users", "Who can use the system");
+  setTitle("Auditors and users");
   const admin = M.isAdmin();
   if (admin) setActions(`<button class="btn primary" type="button" id="add">${ICON.plus}<span>Add person</span></button>`).querySelector("#add").onclick = () => edit();
   const list = M.members();
