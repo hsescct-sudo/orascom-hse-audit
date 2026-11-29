@@ -379,7 +379,7 @@ input[type=number] { -moz-appearance: textfield; }
   .topbar .tt { flex: 1 1 auto; }
   .topbar .spacer { display: none; }
   .topbar .btn > span { display: none; }
-  .topbar .btn { padding: 0 11px; }
+  .topbar .btn { padding: 0 12px; }
   .sync .sync-l { display: none; }
   .sync { padding: 9px; }
   .sample-bar .sb-long { display: none; }
@@ -473,7 +473,7 @@ input[type=number] { -moz-appearance: textfield; }
   .tscroll.tall { max-height: none; }
   .tbl, .tbl tbody { display: block; }
   .tbl thead { display: none; }
-  .tbl tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 14px; padding: 13px 14px; border-bottom: 1px solid var(--line); align-items: start; }
+  .tbl tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 14px; padding: 12px 14px; border-bottom: 1px solid var(--line); align-items: start; }
   .tbl tr:last-child { border-bottom: 0; }
   .tbl td { display: block; padding: 0; border: 0; min-width: 0 !important; width: auto !important; text-align: left !important; }
   .tbl td[data-l]::before { content: attr(data-l); display: block; font: 600 11.5px/1.2 var(--f-cond); color: var(--faint); margin-bottom: 2px; }
