@@ -3,7 +3,7 @@ import * as S from "../store.js";
 import * as M from "../model.js";
 import * as Sync from "../sync.js";
 import { setTitle, link, leaveDemo, rerender } from "../app.js";
-import { esc, ICON, toast, confirmBox, dialog } from "../ui.js";
+import { esc, ICON, toast, confirmBox, dialog, THEMES, theme, setTheme } from "../ui.js";
 import { MODULES, MODULE_IDS } from "../templates.js";
 import { voiceSupported, voiceLang, setVoiceLang, LANGS } from "../voice.js";
 
@@ -41,6 +41,10 @@ export async function render(ctx) {
         ${voiceSupported ? `<label class="fld" style="margin-top:10px"><span>Voice typing language (the microphone on text boxes)</span><select id="vlang">${LANGS.map(([v, l]) => `<option value="${v}" ${voiceLang() === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>`
           : `<p class="muted small" style="margin-top:10px">Voice typing works in Chrome, Edge and Safari. This browser doesn't have it.</p>`}
         ${mode === "demo" ? `<label class="fld" style="margin-top:10px"><span>See the system as</span><select id="viewas">${M.members().map(m => `<option value="${esc(m.id)}" ${m.id === M.me().id ? "selected" : ""}>${esc(m.name)} (${esc(m.role)})</option>`).join("")}</select></label>` : ""}
+        <div style="margin-top:14px"><b style="font-size:14px">Design</b><span class="muted small" style="margin-left:8px">how the system looks on this device</span>
+          <div class="themes" id="themes">${THEMES.map(([id, name, note, sw]) => `<button type="button" class="theme-card" data-theme-pick="${id}" aria-pressed="${theme() === id}">
+            <span class="sw">${sw.map(c => `<i style="background:${c}"></i>`).join("")}</span><b>${name}</b><small>${note}</small></button>`).join("")}</div>
+        </div>
         <p class="muted small" style="margin-top:6px">On iPhone, add the system to the home screen (Share, Add to Home Screen) so the device keeps its saved audits. On Android, install the app or add it from Chrome.</p>
       </div></section>
     ${admin ? `
@@ -124,6 +128,11 @@ export async function render(ctx) {
     try { await Sync.setOwnPassword(r); toast("Password changed.", "ok"); } catch (e) { toast(e.message, "error"); }
   };
   if ($("#sendnow")) $("#sendnow").onclick = async () => { await Sync.syncNow(true); toast("Done."); rerender(); };
+  document.querySelectorAll("[data-theme-pick]").forEach(b => b.onclick = () => {
+    setTheme(b.dataset.themePick);
+    document.querySelectorAll("[data-theme-pick]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    toast(`Design: ${b.querySelector("b").textContent}.`, "ok");
+  });
   if ($("#vlang")) $("#vlang").onchange = e => { setVoiceLang(e.target.value); toast(`Voice typing: ${e.target.selectedOptions[0].textContent}.`, "ok"); };
   if ($("#viewas")) $("#viewas").onchange = async e => { await S.meta("demoUser", e.target.value); location.hash = ""; location.reload(); };
   if ($("#saverules")) $("#saverules").onclick = async () => {

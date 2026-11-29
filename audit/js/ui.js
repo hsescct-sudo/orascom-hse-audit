@@ -28,9 +28,33 @@ export const pct = (a, b) => (b ? Math.round((100 * a) / b) : null);
 export const COLORS = {
   grade: { green: "#1B9E5A", orange: "#E9851F", yellow: "#EDBE2C", red: "#CF2F2B" },
   sev: { Serious: "#CF2F2B", Major: "#E9851F", Minor: "#5B7393" },
-  navy: "#003876", ink: "#14233B", muted: "#5A6B82", line: "#D5DEE8",
-  series: ["#003876", "#3D7DD8", "#8FB3E6", "#5A6B82", "#B9C6D6"],
+  get navy() { return cssVar("--navy", "#003876"); },
+  get ink() { return cssVar("--ink", "#14233B"); },
+  get muted() { return cssVar("--muted", "#5A6B82"); },
+  get line() { return cssVar("--line", "#D5DEE8"); },
+  get series() { return [this.navy, cssVar("--chart2", "#3D7DD8"), cssVar("--chart3", "#8FB3E6"), this.muted, this.line]; },
 };
+function cssVar(name, fallback) {
+  try { return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback; } catch (e) { return fallback; }
+}
+
+// The design of the system, chosen in Settings and kept on this device.
+export const THEMES = [
+  ["classic", "Classic", "Orascom navy, as before", ["#00264f", "#003876", "#eef2f6"]],
+  ["executive", "Executive", "White and charcoal; only the status colours", ["#1c1e21", "#62676f", "#f5f5f6"]],
+  ["green", "Safety green", "The ISO colour for a safe condition", ["#23241f", "#237a3f", "#f3f3f0"]],
+  ["amber", "Hi-vis amber", "The vest and the warning sign", ["#26231d", "#b35c00", "#f4f2ed"]],
+  ["clay", "Graphite and clay", "Quiet, and prints well", ["#2b2a28", "#a04a26", "#f2f1ee"]],
+];
+const THEME_KEY = "oc-theme";
+export function theme() { try { return localStorage.getItem(THEME_KEY) || "classic"; } catch (e) { return "classic"; } }
+export function applyTheme(id) {
+  if (!THEMES.some(x => x[0] === id)) id = "classic";
+  if (id === "classic") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = id;
+  const m = document.querySelector('meta[name="theme-color"]');
+  if (m) m.content = id === "classic" ? "#003876" : getComputedStyle(document.documentElement).getPropertyValue("--navy").trim();
+}
+export function setTheme(id) { try { localStorage.setItem(THEME_KEY, id); } catch (e) { /* private mode */ } applyTheme(id); }
 
 // Phones and tablets get a direct "Camera" button next to "Gallery"; desktops get one "Add photo".
 export const isTouch = () => { try { return matchMedia("(pointer: coarse)").matches; } catch (e) { return false; } };

@@ -4,7 +4,8 @@ import * as M from "./model.js";
 import * as Sync from "./sync.js";
 import { MODULES, MODULE_IDS } from "./templates.js";
 import { sampleData, projectDocs, memberDocs } from "./seed.js";
-import { $, esc, ICON, toast, confirmBox, debounce } from "./ui.js";
+import { $, esc, ICON, toast, confirmBox, debounce, applyTheme, theme } from "./ui.js";
+applyTheme(theme()); // the design chosen on this device, before anything draws
 import { voiceTyping } from "./voice.js";
 
 const CFG = window.HSE_AUDIT_CONFIG || {};
