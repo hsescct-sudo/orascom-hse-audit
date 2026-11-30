@@ -43,6 +43,7 @@ async function loadStatus(view) {
 function statusHTML(s) {
   if (!s) return `<span class="muted">Not sent to the server yet</span>`;
   if (!s.has_login) return `<span class="chip">No sign-in yet</span>`;
+  if (!s.made_here) return `<span class="chip pl-due">Old Flash sign-in</span><br><span class="muted">Open and press Make sign-in</span>`;
   if (s.must_change) return `<span class="chip pl-due">Waiting for first sign-in</span>`;
   return `<span class="chip pl-done">Ready</span>${s.last_sign_in_at ? `<br><span class="muted">Last ${esc(fmtDate(String(s.last_sign_in_at).slice(0, 10)))}</span>` : ""}`;
 }
@@ -94,9 +95,11 @@ async function makeLogin(m) {
   try { res = await Sync.adminSetLogin(m.email, r); }
   catch (e) { return dialog({ title: "Sign-in not made", body: `<p>${esc(e.message)}</p><p class="muted small">You can also make it in Supabase: Authentication, Users, Add user, Create new user, with "Auto confirm" ticked.</p>` }); }
   if (res === "exists") {
-    await dialog({ title: "Already has a sign-in", body: `<p>${esc(m.email)} already has a sign-in on this server, for example from the Flash Audit system.</p><p>${esc(m.name)} signs in to the audit system with that same e-mail and password. Nothing was changed.</p><p class="muted small">If they forgot the password, reset it in Supabase: Authentication, Users.</p>` });
+    // The server still has the old rule: run supabase/audit-update-5.sql once to fix it.
+    await dialog({ title: "Sign-in not made", body: `<p>${esc(m.email)} has an old sign-in from the Flash Audit system, and the server is still on the old rule that leaves it alone.</p><p>Run <b>supabase/audit-update-5.sql</b> once in Supabase (SQL Editor), then press Make sign-in again.</p>` });
     return rerender();
   }
+  if (res === "taken") toast(`${m.email} had a sign-in from the old Flash Audit. It now uses the new temporary password.`, "ok");
   const msg = `Hello ${m.name},\n\nYour sign-in for the Corporate HSE Audit system is ready.\n\nLink: ${APP_URL()}\nE-mail: ${m.email}\nTemporary password: ${r}\n\nAt the first sign-in the system asks you to set your own password. On a phone, add the page to the home screen so it works offline.`;
   await dialog({
     title: "Sign-in ready", wide: true,
