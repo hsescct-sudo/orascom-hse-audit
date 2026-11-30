@@ -385,7 +385,6 @@ input[type=number] { -moz-appearance: textfield; }
   .topbar { padding: 10px 16px; min-height: 58px; gap: 10px; }
   .topbar h1 { font-size: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .topbar .crumb { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .topbar .tt { flex: 1 1 auto; }
   .topbar .spacer { display: none; }
   .topbar .btn > span { display: none; }
   .topbar .btn { padding: 0 12px; }
@@ -500,7 +499,7 @@ input[type=number] { -moz-appearance: textfield; }
   .calc tr { padding: 10px 0; }
   /* forms on a phone */
   .people { gap: 12px; }
-  .people .pp, .ro .people .pp { grid-template-columns: minmax(0, 1fr) 40px; gap: 6px 8px; }
+  .people .pp { grid-template-columns: minmax(0, 1fr) 40px; gap: 6px 8px; }
   .people .pp [data-pk="position"] { grid-column: 1; grid-row: 2; }
   .people .pp .icon-btn { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
   .ro .people .pp { grid-template-columns: minmax(0, 1fr); }
