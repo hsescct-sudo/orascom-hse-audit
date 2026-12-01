@@ -203,7 +203,7 @@ export async function render(ctx) {
           severity: f.severity, repeated: false, classification: part ? part.name : "", item_id: "", clause: d.ncrClause, requirement: d.ncrRequirement,
           description: f.observation || "(no description in the report)", location: f.area || "", root_causes: [], other_cause: f.root_cause || "",
           action_required: f.action || "Correct the condition, find the root cause and stop it happening again. Send evidence photos.",
-          photos: ids.violation, responsible_name: f.owner || "", responsible_position: "", due_date: f.target_date || addDays(date, M.DUE_DAYS[f.severity] || 14),
+          photos: ids.violation, responsible_name: f.owner || "", responsible_position: "", due_date: f.target_date || addDays(date, M.dueDays()[f.severity] || 14),
           status: closed ? "Closed" : "Open", ca_text: closed ? (f.action || "Closed on site.") : "", ca_photos: ids.closure, ca_date: closed ? (f.target_date || date) : "",
           followup_name: closed ? me.name : "", followup_position: closed ? (me.position || "") : "", followup_date: closed ? todayISO() : "",
           comments: f.needs_support ? `Needs management support: ${f.support_title}` : "", source: "excel",

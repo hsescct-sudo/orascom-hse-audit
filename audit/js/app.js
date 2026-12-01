@@ -24,8 +24,10 @@ const VIEWS = {
   report: () => import("./views/report.js"),
   import: () => import("./views/import.js"),
   checklist: () => import("./views/checklist.js"),
+  workflow: () => import("./views/workflow.js"),
+  rules: () => import("./views/rules.js"),
 };
-const MODULE_PAGES = ["home", "dashboard", "plan", "audits", "audit", "ncrs", "ncr", "good", "report", "import"];
+const MODULE_PAGES = ["home", "dashboard", "plan", "audits", "audit", "ncrs", "ncr", "good", "report", "import", "workflow", "rules"];
 
 let state = { module: "full", page: "dashboard", id: null, query: {} };
 let cleanup = null;
@@ -224,7 +226,7 @@ function frame() {
 
 function drawNav() {
   const m = state.module, p = state.page, me = M.me();
-  const cur = (page, mod = true) => (p === page || (page === "audits" && p === "audit") || (page === "ncrs" && p === "ncr")) ? ' aria-current="page"' : "";
+  const cur = (page, mod = true) => (p === page || (page === "audits" && p === "audit") || (page === "ncrs" && p === "ncr") || (page === "settings" && (p === "workflow" || p === "rules"))) ? ' aria-current="page"' : "";
   const counts = navCounts();
   $("#modsw").innerHTML = MODULE_IDS.map(id => {
     const d = MODULES[id];
@@ -256,7 +258,7 @@ function drawNav() {
     me.role !== "viewer" ? ["dashboard", "Dashboard", ICON.dash] : ["plan", "Plan", ICON.cal],
     ["settings", "More", ICON.more],
   ];
-  $("#tabbar").innerHTML = tabs.map(([pg, label, ic]) => `<a href="${link(pg)}"${cur(pg) || (pg === "settings" && ["projects", "team", "plan", "good"].includes(p) && me.role !== "viewer" ? ' aria-current="page"' : "")}>${ic}<span>${label}</span></a>`).join("");
+  $("#tabbar").innerHTML = tabs.map(([pg, label, ic]) => `<a href="${link(pg)}"${cur(pg) || (pg === "settings" && ["projects", "team", "plan", "good", "workflow", "rules"].includes(p) && me.role !== "viewer" ? ' aria-current="page"' : "")}>${ic}<span>${label}</span></a>`).join("");
 }
 function navCounts() {
   const today = new Date().toISOString().slice(0, 10);
@@ -304,7 +306,10 @@ async function route() {
   drawNav();
   if (cleanup) { try { cleanup(); } catch (e) { /* ignore */ } cleanup = null; }
   const token = ++renderToken;
-  const view = $("#view");
+  // A fresh, empty box for every page: handlers a page put on the old one go with it,
+  // so they can't act on the next page (typing in one NCR used to save into the one opened before).
+  const old = $("#view"), view = old.cloneNode(false);
+  old.replaceWith(view);
   view.className = "view";
   setActions("");
   try {

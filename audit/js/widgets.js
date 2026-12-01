@@ -103,14 +103,14 @@ export async function editNCR(audit, ncr = null, { item_id = "", severity = "", 
     id: S.uid("ncr"), kind: "ncr", module: audit.module, audit_id: audit.id, project_id: audit.project_id, seq, ref: `${audit.ref}-${String(seq).padStart(2, "0")}`,
     date: audit.date, severity: severity || "Minor", repeated: false, classification, item_id, clause: d.ncrClause, requirement: d.ncrRequirement,
     description, location: "", root_causes: [], other_cause: "", action_required: "Correct the condition, find the root cause and stop it happening again. Send evidence photos.",
-    photos: [...(photos || [])], responsible_name: "", responsible_position: "", due_date: addDays(audit.date, M.DUE_DAYS[severity || "Minor"]), status: "Open",
+    photos: [...(photos || [])], responsible_name: "", responsible_position: "", due_date: addDays(audit.date, M.dueDays()[severity || "Minor"]), status: "Open",
     ca_text: "", ca_date: "", followup_name: "", followup_position: "", followup_date: "", comments: "",
   };
   const prevNCRs = M.ncrs(audit.module).filter(x => x.project_id === audit.project_id && x.audit_id !== audit.id && !x.deleted).sort((x, y) => String(y.date).localeCompare(String(x.date)));
   const items = d.parts.flatMap(p => p.items.map(it => ({ ...it, part: p })));
   let photoCtl = null;
   const body = `
-    <div class="sev-pick" role="radiogroup" aria-label="NCR type">${SEVERITIES.map(s => `<label class="s-${s}"><input type="radio" name="sev" value="${s}" ${n.severity === s ? "checked" : ""}><b>${s}</b><small>${s === "Serious" ? `Stop work now${d.deductions.serious ? `, −${d.deductions.serious}% once` : ""}` : s === "Major" ? `Close in ${M.DUE_DAYS.Major} days` : `Close in ${M.DUE_DAYS.Minor} days`}</small></label>`).join("")}</div>
+    <div class="sev-pick" role="radiogroup" aria-label="NCR type">${SEVERITIES.map(s => `<label class="s-${s}"><input type="radio" name="sev" value="${s}" ${n.severity === s ? "checked" : ""}><b>${s}</b><small>${s === "Serious" ? `Stop work now${d.deductions.serious ? `, −${d.deductions.serious}% once` : ""}` : s === "Major" ? `Close in ${M.dueDays().Major} days` : `Close in ${M.dueDays().Minor} days`}</small></label>`).join("")}</div>
     ${n.repeated ? `<p class="chip rep" style="justify-self:start">Repeated from the last audit${d.deductions.repeated ? `, −${d.deductions.repeated}%` : ""}</p>` : ""}
     <fieldset class="fld" style="border:1px solid var(--line);border-radius:10px;padding:10px;margin:0"><span>Repeated violation (P-20 §7.3)</span>
       <label class="tick"><input type="checkbox" id="nc-rep" ${n.repeated ? "checked" : ""} ${n.repeat_of ? "disabled" : ""}>This violation was found before on this project (open or closed)${d.deductions.repeated ? `, −${d.deductions.repeated}%` : ""}</label>
@@ -160,7 +160,7 @@ export async function editNCR(audit, ncr = null, { item_id = "", severity = "", 
     ],
     onMount: w => {
       photoCtl = photoStrip(w.querySelector("#nc-ph"), n.photos, { label: "Add photo" }); mountSigPads(w, n);
-      w.querySelectorAll("input[name=sev]").forEach(r => r.addEventListener("change", () => { w.querySelector("#nc-due").value = addDays(audit.date, M.DUE_DAYS[r.value]); }));
+      w.querySelectorAll("input[name=sev]").forEach(r => r.addEventListener("change", () => { w.querySelector("#nc-due").value = addDays(audit.date, M.dueDays()[r.value]); }));
     },
   });
   if (!res) return null;

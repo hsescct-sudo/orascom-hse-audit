@@ -1,6 +1,7 @@
 // One NCR: the F-HSE-0003 content, and the follow-up until it is closed.
 import * as S from "../store.js";
 import * as M from "../model.js";
+import * as R from "../rules.js";
 import { setTitle, setActions, go, link } from "../app.js";
 import { esc, ICON, fmtDate, toast, todayISO, debounce, dialog } from "../ui.js";
 import { sigBlockHTML, mountSigPads, readSigPads, serverSigsHTML } from "../sign.js";
@@ -40,6 +41,7 @@ export async function render(ctx) {
       ${prev ? `<p class="small" style="margin-top:12px">Repeated from <a href="${link("ncr", prev.id, n.module)}">${esc(prev.ref)}</a>${n.repeat_of ? ", still open at this audit" : ` (${esc(prev.status)} then found again)`}.</p>` : ""}${n.repeated && n.repeat_notice ? `<p class="small">Notice ref.: ${esc(n.repeat_notice)}</p>` : ""}${n.repeated && n.repeat_verified ? `<p class="small">Verification: ${esc(n.repeat_verified)}</p>` : ""}
       ${next ? `<p class="small" style="margin-top:12px">Not closed by the next audit. Raised again as <a href="${link("ncr", next.id, n.module)}">${esc(next.ref)}</a>.</p>` : ""}
     </section>
+    ${R.rulesPanel(R.resultsFor("ncr", R.ncrVals(n)))}
     <section class="panel"><div class="panel-h"><h2>Non-conformity</h2><span class="muted">${esc(n.clause || d.ncrClause)}</span></div>
       <p class="muted" style="font-style:italic">${esc(n.requirement || d.ncrRequirement)}</p>
       <div class="panel-h" style="margin-top:14px"><h3>Corrective / preventive action required</h3></div><p>${esc(n.action_required || "–")}</p>

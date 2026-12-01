@@ -47,6 +47,13 @@ export async function render(ctx) {
         </div>
         <p class="muted small" style="margin-top:6px">On iPhone, add the system to the home screen (Share, Add to Home Screen) so the device keeps its saved audits. On Android, install the app or add it from Chrome.</p>
       </div></section>
+    <section class="panel"><div class="panel-h"><h2>Workflow and rules</h2></div>
+      <div class="row">
+        <a class="btn" href="${link("workflow", null, mod)}">${ICON.clip}<span>Workflow</span></a>
+        <a class="btn" href="${link("rules", null, mod)}">${ICON.gear}<span>Rules</span></a>
+      </div>
+      <p class="muted small" style="margin-top:8px">Workflow shows the stages an audit and an NCR go through, and how many are in each now. Rules give an answer on the audit or NCR page, for example when to escalate.</p>
+    </section>
     ${admin ? `
     <section class="panel"><div class="panel-h"><h2>Scoring rules</h2></div>
       <label class="tick" style="margin-bottom:12px"><input type="checkbox" id="zero" ${st.zeroIsNA ? "checked" : ""}>Treat 0% like N/A (the old Excel behaviour)</label>

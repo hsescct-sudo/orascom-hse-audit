@@ -114,7 +114,13 @@ export function planStatus(p, today = todayISO()) {
 }
 export const PLAN_STATE = { done: "Done", progress: "In progress", overdue: "Overdue", due: "This month", planned: "Planned" };
 
-export const DUE_DAYS = { Serious: 1, Major: 7, Minor: 14 };
+export const DUE_DAYS = { Serious: 1, Major: 7, Minor: 14 }; // the procedure
+// Days to close a new NCR: the procedure, unless an administrator changed them in Settings, Workflow.
+export function dueDays() {
+  const set = S.settings().dueDays || {}, out = { ...DUE_DAYS };
+  for (const k of Object.keys(DUE_DAYS)) { const n = Math.round(Number(set[k])); if (n >= 1 && n <= 365) out[k] = n; }
+  return out;
+}
 
 // ---------- delete and restore ----------
 // Records are marked deleted, not wiped: they leave every screen, report and dashboard, and a

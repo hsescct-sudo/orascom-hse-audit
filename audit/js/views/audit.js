@@ -2,6 +2,7 @@
 // Everything saves on the device as you type. Works with no internet.
 import * as S from "../store.js";
 import * as M from "../model.js";
+import * as R from "../rules.js";
 import { setTitle, setActions, go, link } from "../app.js";
 import { esc, ICON, debounce, toast, confirmBox, dialog, fmtDate, addDays, todayISO, isTouch, photoInputs, shrinkImage } from "../ui.js";
 import { tag, mtag, sevChip, ncrChip, repChip, auditChip, projectOptions } from "../components.js";
@@ -281,7 +282,7 @@ export async function render(ctx) {
         await S.put({ ...old, status: "Closed", carried_to: "", ca_date: old.ca_date || a.date, ca_text: old.ca_text || "Found closed at the next audit.", followup_name: old.followup_name || (a.auditors[0] || {}).name || me.name, followup_position: old.followup_position || (a.auditors[0] || {}).position || "", followup_date: a.date });
       } else {
         const seq = M.auditNCRs(a).reduce((m, n) => Math.max(m, n.seq || 0), 0) + 1;
-        const rep = await S.put({ ...old, id: S.uid("ncr"), audit_id: a.id, project_id: a.project_id, seq, ref: `${a.ref}-${String(seq).padStart(2, "0")}`, date: a.date, repeated: true, repeat_of: old.id, status: "Open", ca_text: "", ca_date: "", followup_name: "", followup_position: "", followup_date: "", due_date: addDays(a.date, M.DUE_DAYS[old.severity] || 7), created_at: undefined, server_ts: undefined });
+        const rep = await S.put({ ...old, id: S.uid("ncr"), audit_id: a.id, project_id: a.project_id, seq, ref: `${a.ref}-${String(seq).padStart(2, "0")}`, date: a.date, repeated: true, repeat_of: old.id, status: "Open", ca_text: "", ca_date: "", followup_name: "", followup_position: "", followup_date: "", due_date: addDays(a.date, M.dueDays()[old.severity] || 7), created_at: undefined, server_ts: undefined });
         await S.put({ ...S.get(old.id), status: "Carried", carried_to: rep.id });
       }
       a.carry.push({ ncr_id: nid, result: b.dataset.res });
@@ -464,6 +465,7 @@ export async function render(ctx) {
           <p class="muted">${esc(d.scoreLabel)} ${fmtScore(sc.total)}${sc.base != null && (sc.serious || sc.repeated) ? ` (${fmtScore(sc.base)} before deductions)` : ""}. ${list.length} NCR${list.length === 1 ? "" : "s"}: ${["Serious", "Major", "Minor"].map(s => `${list.filter(n => n.severity === s).length} ${s.toLowerCase()}`).join(", ")}${sc.repeatedCount ? `, ${sc.repeatedCount} repeated` : ""}.</p>
           ${sc.grade && d.id === "full" ? `<p class="small muted">HSE evaluation share for this grade: ${sc.grade.bonus}% of the profit share / bonus allocated to HSE.</p>` : ""}</div>
       </section>
+      ${R.rulesPanel(R.resultsFor("audit", R.auditVals(a)))}
       <section class="panel"><div class="panel-h"><h2>Before you send</h2></div>
         <div class="chks">${checks.map(([ok, t, note, st]) => `<div class="chk"><span class="chk-i" style="background:${ok ? "var(--g-green)" : note === "Optional" ? "#c8d2de" : "var(--g-orange)"}">${ok ? ICON.check : "!"}</span><span class="chk-t">${esc(t)}${note && !ok ? `<small>${esc(note)}</small>` : ""}</span>${!ok ? `<button class="btn sm ghost allow-ro" data-go="${st}" type="button">Open</button>` : ""}</div>`).join("")}</div>
       </section>
@@ -562,3 +564,4 @@ function reportMail(a) {
   const to = p.contact_emails || "";
   return { to, subject, href: `mailto:${to.replace(/\s+/g, "")}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}` };
 }
+
