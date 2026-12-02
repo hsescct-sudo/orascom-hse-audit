@@ -88,7 +88,7 @@ export async function render(ctx) {
     view.querySelector("#live").innerHTML = `
       ${tag(sc.total, { white: true, sub: sc.complete ? d.scoreLabel : "Live score" })}
       <div class="progress" aria-label="Items rated"><b style="width:${Math.round(100 * sc.ratedCount / sc.itemCount)}%"></b></div>
-      <div class="small muted">${sc.ratedCount} of ${sc.itemCount} ${d.binary ? "checks answered" : "items rated"}</div>
+      <div class="small muted">${sc.fixed != null && !sc.ratedCount ? "Score from the original report" : `${sc.ratedCount} of ${sc.itemCount} ${d.binary ? "checks answered" : "items rated"}`}</div>
       <div class="lb-rows">${rows}
         ${d.countScore ? `<div><span>NCRs raised</span><b>${M.auditNCRs(a).length}</b></div>` : `${sc.base != null ? `<div><span>Before deductions</span><b>${fmtScore(sc.base)}</b></div>` : ""}
         <div><span>Serious NCRs (${sc.seriousCount})</span><b style="color:${sc.serious ? "var(--g-red)" : "inherit"}">${M.minus(sc.serious)}</b></div>
@@ -108,13 +108,13 @@ export async function render(ctx) {
         <div><span class="muted">Project</span><br><b>${esc(proj.name)}</b><br><span class="muted small">${esc(proj.code)}, ${esc(proj.city)}, ${esc(proj.country)}</span></div>
         <div class="row" style="justify-content:space-between"><span class="muted">Date</span><b>${esc(fmtDate(a.date))}</b></div>
         <div class="row" style="justify-content:space-between"><span class="muted">Audit number</span><b>${a.number}</b></div>
-        <div class="row" style="justify-content:space-between"><span class="muted">Previous score</span>${prev ? mtag(M.score(prev).total) : '<span class="muted">First audit</span>'}</div>
+        <div class="row" style="justify-content:space-between"><span class="muted">Previous score</span>${prev ? mtag(M.score(prev).total) : a.prev_score_report != null ? mtag(a.prev_score_report) : '<span class="muted">First audit</span>'}</div>
         ${prev ? `<div class="row" style="justify-content:space-between"><span class="muted">Last audit NCRs corrected</span><b>${M.correctionPct(a)}%</b></div>` : ""}
       </div>`;
   }
   function drawLock() {
     const el = view.querySelector("#lockbar");
-    if (a.status === "approved") el.innerHTML = `<div class="panel row" style="margin-bottom:12px;border-color:#bfe3cd;background:#f1faf4">${ICON.lock}<span>Approved${a.approved_at ? " on " + esc(fmtDate(a.approved_at.slice(0, 10))) : ""}${a.approved_by ? " by " + esc(a.approved_by) : ""}. The audit is locked.</span>${M.isAdmin() ? `<button class="btn sm" id="reopen" style="margin-left:auto">Reopen</button>` : ""}</div>`;
+    if (a.status === "approved") el.innerHTML = `<div class="panel row" style="margin-bottom:12px;border-color:#bfe3cd;background:#f1faf4">${ICON.lock}<span>Approved${a.approved_at ? " on " + esc(fmtDate(a.approved_at.slice(0, 10))) : ""}${a.approved_by ? " by " + esc(a.approved_by) : ""}. The audit is locked.${a.source === "old-report" ? ` Added from the original report${a.file_name ? " (" + esc(a.file_name) + ")" : ""}: the score is the one written on that report.` : ""}</span>${M.isAdmin() ? `<button class="btn sm" id="reopen" style="margin-left:auto">Reopen</button>` : ""}</div>`;
     else if (a.status === "submitted") el.innerHTML = `<div class="panel row" style="margin-bottom:12px;border-color:#c7d9f3;background:#f3f7fd"><span>Sent for approval${a.submitted_at ? " on " + esc(fmtDate(a.submitted_at.slice(0, 10))) : ""}.</span>${M.mayApprove(a) ? `<span style="margin-left:auto" class="row"><button class="btn sm" id="return">Return to auditor</button><button class="btn sm primary" id="approve">Approve</button></span>`
       : `<span class="muted">${M.canApprove() ? "You were on this audit, so another administrator or approver approves it." : "An administrator or approver checks it next."}</span>`}</div>`;
     else if (a.return_note && a.status === "draft") el.innerHTML = `<div class="panel" style="margin-bottom:12px;border-color:#f1d27a;background:#fff8e1"><b>Returned${a.returned_by ? " by " + esc(a.returned_by) : ""}${a.returned_at ? " on " + esc(fmtDate(a.returned_at.slice(0, 10))) : ""}.</b> ${esc(a.return_note)}</div>`;
@@ -451,7 +451,7 @@ export async function render(ctx) {
     const sc = M.score(a); const list = M.auditNCRs(a);
     const missing = list.filter(n => !n.responsible_name || !n.due_date).length;
     const checks = [
-      [sc.complete, `All ${sc.itemCount} items rated or marked N/A`, sc.complete ? "" : `${sc.itemCount - sc.ratedCount} left`, "score"],
+      [sc.complete, sc.fixed != null && !sc.ratedCount ? "Score taken from the original report" : `All ${sc.itemCount} items rated or marked N/A`, sc.complete ? "" : `${sc.itemCount - sc.ratedCount} left`, "score"],
       [!!a.manpower, "Manpower entered", "", "info"],
       [d.hasMeetings ? (a.attendees || []).some(p => p.name) : true, "Meeting attendees entered", "", "info"],
       [missing === 0, "Every NCR has a responsible person and a deadline", missing ? `${missing} NCR${missing > 1 ? "s" : ""} missing` : "", "ncrs"],

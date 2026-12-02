@@ -13,6 +13,7 @@ const RISKS = [["High", "High"], ["Med", "Medium"], ["Low", "Low"]];
 
 export async function render(ctx) {
   const { module: mod, def: d, view } = ctx;
+  if (mod === "full") return (await import("./importold.js")).render(ctx);
   setTitle("Upload an Excel report", d.name);
   setActions("");
   if (!d.binary) { view.innerHTML = `<div class="panel"><p>Excel upload is for Flash audits. <a href="${link("import", null, "flash")}">Open it for Flash Audit</a>.</p></div>`; return; }

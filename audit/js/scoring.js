@@ -60,10 +60,13 @@ export function scoreAudit(def, audit, ncrs = [], opts = {}) {
   const pctOfScore = opts.deductFrom === "percent";
   const serious = base == null ? 0 : pctOfScore ? base * seriousPct / 100 : seriousPct;
   const repeated = base == null ? 0 : pctOfScore ? base * repeatedPct / 100 : repeatedPct;
-  const total = base == null ? null : clamp(base - serious - repeated, 0, 100);
+  let total = base == null ? null : clamp(base - serious - repeated, 0, 100);
+  // An audit brought in from an old report keeps the score written on that report.
+  const fixed = audit && audit.fixed_score != null && isFinite(audit.fixed_score) ? clamp(audit.fixed_score, 0, 100) : null;
+  if (fixed != null) total = fixed;
   return {
-    parts, base, serious, seriousCount, seriousPct, repeated, repeatedCount, repeatedPct, total,
-    grade: gradeOf(total, opts.gradeOn), itemCount, ratedCount, complete: ratedCount === itemCount,
+    parts, base, serious, seriousCount, seriousPct, repeated, repeatedCount, repeatedPct, total, fixed,
+    grade: gradeOf(total, opts.gradeOn), itemCount, ratedCount, complete: fixed != null || ratedCount === itemCount,
   };
 }
 

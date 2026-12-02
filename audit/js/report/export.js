@@ -17,6 +17,23 @@ async function photoData(id) { const p = await S.getPhoto(id); return p ? blobTo
 async function logoData() { try { const r = await fetch("assets/orascom-logo.png"); return blobToB64(await r.blob()); } catch (e) { return null; } }
 function imgSize(dataUrl) { return new Promise(ok => { const i = new Image(); i.onload = () => ok({ w: i.naturalWidth, h: i.naturalHeight }); i.onerror = () => ok({ w: 4, h: 3 }); i.src = dataUrl; }); }
 
+// Extra photos under a row, four across (columns B, D, F and H), so every photo is in the file.
+async function photoRows(wb, ws, ids, r, label) {
+  const spots = [1.05, 3.05, 5.05, 7.05];
+  for (let i = 0; i < ids.length; i += 4) {
+    ws.mergeCells(r, 2, r, 9);
+    const c = ws.getCell(r, 1); c.value = i === 0 ? label : ""; cellStyle(c, { size: 9 });
+    for (let k = 2; k <= 9; k++) ws.getCell(r, k).border = border;
+    ws.getRow(r).height = 92;
+    for (const [j, id] of ids.slice(i, i + 4).entries()) {
+      const ph = await photoData(id); if (!ph) continue;
+      const sz = await imgSize(ph); const h = 112, w = Math.min(160, Math.round(h * sz.w / sz.h));
+      ws.addImage(wb.addImage({ base64: ph, extension: "jpeg" }), { tl: { col: spots[j], row: r - 1 + 0.08 }, ext: { width: w, height: h } });
+    }
+    r++;
+  }
+  return r;
+}
 function cellStyle(c, { bold = false, fill = null, color = null, wrap = true, size = 10, align = "left" } = {}) {
   c.font = { name: "Calibri", size, bold, color: color ? { argb: color } : undefined };
   c.alignment = { vertical: "top", horizontal: align, wrapText: wrap };
@@ -72,7 +89,7 @@ export async function excelReport(a) {
     line("Ref", a.ref, d.scoreLabel, `${fmtScore(sc.total)}${sc.grade ? ` (${sc.grade.label})` : ""}`);
     if (d.id === "full") {
       const prev = M.previousScore(a), corr = M.correctionPct(a);
-      line("Current manpower", a.manpower || "", "Previous audit score", prev == null ? "First audit" : fmtScore(prev));
+      line("Current manpower", a.manpower || "", "Previous audit score", prev == null ? (a.prev_score_report != null ? fmtScore(a.prev_score_report) : "First audit") : fmtScore(prev));
       line("Progress of completion", a.completion !== "" ? `${a.completion}%` : "", "Correcting last audit violations", corr == null ? "" : corr + "%");
       line("Audit number", a.number, "Status", { draft: "Draft", submitted: "Waiting approval", approved: "Approved" }[a.status]);
     } else {
@@ -110,17 +127,22 @@ export async function excelReport(a) {
       const ph = n.photos && n.photos[0] ? await photoData(n.photos[0]) : null;
       if (ph) { const sz = await imgSize(ph); const h = 118, w = Math.min(165, Math.round(h * sz.w / sz.h)); ws.addImage(wb.addImage({ base64: ph, extension: "jpeg" }), { tl: { col: 5.05, row: r - 1 + 0.06 }, ext: { width: w, height: h } }); }
       r++;
+      if ((n.photos || []).length > 1) r = await photoRows(wb, ws, n.photos.slice(1), r, `N° ${i + 1}, more photos`);
     }
     if (!ncrs.length) { ws.mergeCells(r, 1, r, 9); ws.getCell(r, 1).value = "No violations recorded."; r++; }
     r++;
     ws.mergeCells(r, 1, r, 9); const gt = ws.getCell(r, 1); gt.value = "Good practice"; cellStyle(gt, { bold: true, fill: NAVY, color: "FFFFFFFF" }); r++;
     headerRow(ws, r, ["#", "Subject", "Classification", "Examples of good practice"]); ws.mergeCells(r, 4, r, 9); r++;
-    for (const [i, g] of goods.entries()) { [i + 1, g.subject, g.classification || "", g.example || ""].forEach((v, j) => { const c = ws.getCell(r, j + 1); c.value = v; cellStyle(c); }); ws.mergeCells(r, 4, r, 9); r++; }
+    for (const [i, g] of goods.entries()) {
+      [i + 1, g.subject, g.classification || "", g.example || ""].forEach((v, j) => { const c = ws.getCell(r, j + 1); c.value = v; cellStyle(c); }); ws.mergeCells(r, 4, r, 9);
+      ws.getRow(r).height = Math.max(18, Math.ceil(Math.max(String(g.example || "").length / 95, String(g.subject || "").length / 30)) * 14 + 6); r++;
+      if ((g.photos || []).length) r = await photoRows(wb, ws, g.photos, r, "Photos");
+    }
     // General view photos
     if ((a.photos || []).length) {
       r++; ws.mergeCells(r, 1, r, 9); const pv = ws.getCell(r, 1); pv.value = "General view"; cellStyle(pv, { bold: true, fill: NAVY, color: "FFFFFFFF" }); r++;
-      let col = 0; for (const id of a.photos.slice(0, 6)) { const ph = await photoData(id); if (!ph) continue; ws.addImage(wb.addImage({ base64: ph, extension: "jpeg" }), { tl: { col: col === 0 ? 0 : col === 1 ? 3 : 6, row: r - 1 }, ext: { width: 230, height: 172 } }); col++; if (col === 3) { col = 0; r += 9; } }
-      r += 10;
+      let col = 0; for (const id of a.photos) { const ph = await photoData(id); if (!ph) continue; ws.addImage(wb.addImage({ base64: ph, extension: "jpeg" }), { tl: { col: col === 0 ? 0 : col === 1 ? 3 : 6, row: r - 1 }, ext: { width: 230, height: 172 } }); col++; if (col === 3) { col = 0; r += 9; } }
+      r += col ? 10 : 1;
     }
     // Sheet 2: appraisal with live formulas
     const ap = wb.addWorksheet(d.id === "full" ? "HSE Performance Grading" : d.appraisalSheet, { views: [{ showGridLines: false }], pageSetup: { paperSize: 9, orientation: "portrait", fitToPage: true, fitToWidth: 1, fitToHeight: 0 } });
@@ -161,7 +183,7 @@ export async function excelReport(a) {
       cellStyle(e, { align: "center" }); e.numFmt = "0.0"; q++;
     });
     ap.mergeCells(q, 1, q, 4); const tt = ap.getCell(q, 1); tt.value = `Total project score (%): ${sc.grade ? sc.grade.label : ""}`; cellStyle(tt, { bold: true, fill: sc.grade ? GC[sc.grade.code] : HEAD, color: sc.grade && ["green", "red"].includes(sc.grade.code) ? "FFFFFFFF" : undefined });
-    const tv = ap.getCell(q, 5); tv.value = { formula: `IF(E${q - 3}="","",MAX(0,MIN(100,E${q - 3}-E${q - 2}-E${q - 1})))`, result: sc.total == null ? "" : Math.round(sc.total * 10) / 10 }; cellStyle(tv, { bold: true, fill: sc.grade ? GC[sc.grade.code] : HEAD, align: "center", color: sc.grade && ["green", "red"].includes(sc.grade.code) ? "FFFFFFFF" : undefined }); tv.numFmt = "0.0";
+    const tv = ap.getCell(q, 5); tv.value = sc.fixed != null ? Math.round(sc.fixed * 10) / 10 : { formula: `IF(E${q - 3}="","",MAX(0,MIN(100,E${q - 3}-E${q - 2}-E${q - 1})))`, result: sc.total == null ? "" : Math.round(sc.total * 10) / 10 }; cellStyle(tv, { bold: true, fill: sc.grade ? GC[sc.grade.code] : HEAD, align: "center", color: sc.grade && ["green", "red"].includes(sc.grade.code) ? "FFFFFFFF" : undefined }); tv.numFmt = "0.0";
     // Sheet 3/4: registers for this audit
     addRegisterSheet(wb, d, ncrs);
     addGoodSheet(wb, goods);

@@ -53,11 +53,12 @@ function violations(a, urls) {
   const list = M.auditNCRs(a);
   return `<table><thead><tr><th>N°</th><th>Remarks</th><th>Classification</th><th>Location</th><th>Root cause</th><th>Photo</th><th>NCR type</th><th>Responsibility</th><th>Deadline</th></tr></thead><tbody>
     ${list.length ? list.map((n, i) => `<tr><td>${i + 1}</td><td>${esc(n.description)}<br><small>${esc(n.ref)}</small></td><td>${esc(n.classification)}</td><td>${esc(n.location || "")}</td><td>${esc([...(n.root_causes || []), n.other_cause].filter(Boolean).join(", "))}</td>
-      <td class="ph-cell">${(n.photos || []).slice(0, 2).map(id => urls[id] ? `<img src="${urls[id]}" alt="NCR photo">` : "").join("")}</td><td>${esc(n.severity)}${n.repeated ? "<br><b>Repeated</b>" : ""}</td><td>${esc(n.responsible_name || "")}${n.responsible_position ? `<br><small>${esc(n.responsible_position)}</small>` : ""}</td><td class="nowrap">${esc(fmtDate(n.due_date))}</td></tr>`).join("") : `<tr><td colspan="9">No violations recorded.</td></tr>`}</tbody></table>`;
+      <td class="ph-cell">${(n.photos || []).map(id => urls[id] ? `<img src="${urls[id]}" alt="NCR photo">` : "").join("")}</td><td>${esc(n.severity)}${n.repeated ? "<br><b>Repeated</b>" : ""}</td><td>${esc(n.responsible_name || "")}${n.responsible_position ? `<br><small>${esc(n.responsible_position)}</small>` : ""}</td><td class="nowrap">${esc(fmtDate(n.due_date))}</td></tr>`).join("") : `<tr><td colspan="9">No violations recorded.</td></tr>`}</tbody></table>`;
 }
-function goodTable(a) {
+function goodTable(a, urls = {}) {
   const list = M.auditGoods(a);
-  return `<table><thead><tr><th>#</th><th>Subject</th><th>Classification</th><th>Examples of good practice</th></tr></thead><tbody>${list.length ? list.map((g, i) => `<tr><td>${i + 1}</td><td>${esc(g.subject)}</td><td>${esc(g.classification || "")}</td><td>${esc(g.example || "")}</td></tr>`).join("") : `<tr><td colspan="4">–</td></tr>`}</tbody></table>`;
+  const pics = g => (g.photos || []).map(id => urls[id] ? `<img src="${urls[id]}" alt="Good practice photo">` : "").join("");
+  return `<table><thead><tr><th>#</th><th>Subject</th><th>Classification</th><th>Examples of good practice</th><th style="width:34%">Photos</th></tr></thead><tbody>${list.length ? list.map((g, i) => `<tr><td>${i + 1}</td><td>${esc(g.subject)}</td><td>${esc(g.classification || "")}</td><td>${esc(g.example || "")}</td><td class="ph-cell">${pics(g)}</td></tr>`).join("") : `<tr><td colspan="5">–</td></tr>`}</tbody></table>`;
 }
 function appraisal(a, d, sc) {
   let k = 0;
@@ -107,7 +108,7 @@ function fullReport(a, d, urls) {
     ${ppl(a.auditors, "Auditors")}
     <table><tbody>
       <tr><th>Current manpower</th><td>${esc(a.manpower || "–")}</td><th>Current audit score</th><td><b>${fmtScore(sc.total)}</b> (${esc(sc.grade ? sc.grade.label : "")})</td></tr>
-      <tr><th>Progress of completion</th><td>${a.completion !== "" && a.completion != null ? esc(a.completion) + "%" : "–"}</td><th>Previous audit score</th><td>${prev == null ? "First audit" : fmtScore(prev)}</td></tr>
+      <tr><th>Progress of completion</th><td>${a.completion !== "" && a.completion != null ? esc(a.completion) + "%" : "–"}</td><th>Previous audit score</th><td>${prev == null ? (a.prev_score_report != null ? fmtScore(a.prev_score_report) : "First audit") : fmtScore(prev)}</td></tr>
       <tr><th>Audit number</th><td>${a.number}</td><th>Percentage of correcting last audit violations</th><td>${corr == null ? "–" : corr + "%"}</td></tr></tbody></table>
     <table><tbody><tr><th style="width:140px">Opening meeting</th><td>${esc(a.opening || "–")}</td></tr><tr><th>Site tour</th><td>${esc(a.siteTour || "–")}</td></tr></tbody></table>
     ${bands(d)}
@@ -115,7 +116,7 @@ function fullReport(a, d, urls) {
     <table><tbody><tr><th style="width:140px">Close meeting</th><td>${esc(a.closeMeeting || "–")}</td></tr></tbody></table>
     <h2>General view</h2>${photosBlock(a.photos, urls)}
     <h2>The observed violations</h2>${violations(a, urls)}
-    <h2>Good practice</h2>${goodTable(a)}
+    <h2>Good practice</h2>${goodTable(a, urls)}
     <div style="break-before:page"></div>
     ${head(d, "HSE Performance Appraisal Form", d.formRef, d.formRev)}
     <table><tbody><tr><th style="width:150px">Project name</th><td>${esc(p.name)}</td></tr><tr><th>Project manager</th><td>${esc(p.manager || ((a.attendees || []).find(x => /project manager/i.test(x.position)) || {}).name || "–")}</td></tr><tr><th>Appraisal date</th><td>${esc(fmtDate(a.date))}</td></tr></tbody></table>
@@ -141,7 +142,7 @@ function liftReport(a, d, urls) {
     ${d.hasEquipment ? `<h2>Lifting equipment statistics</h2><table><thead><tr><th>Ser.</th><th>Lifting equipment description</th><th>No.</th><th>Owned / rental</th></tr></thead><tbody>${(a.equipment || []).map((e, i) => `<tr><td>${i + 1}</td><td>${esc(e.desc)}</td><td>${esc(e.count === "" ? "–" : e.count)}</td><td>${esc(e.owner)}</td></tr>`).join("")}</tbody></table>` : ""}
     <h2>General view</h2>${photosBlock(a.photos, urls)}
     <h2>The observed violations</h2>${violations(a, urls)}
-    <h2>Good practice</h2>${goodTable(a)}
+    <h2>Good practice</h2>${goodTable(a, urls)}
     <div style="break-before:page"></div>
     ${head(d, d.checklistTitle, d.formRef, d.formRev)}
     ${d.binary ? flashChecklist(a, d, sc) : appraisal(a, d, sc)}
@@ -166,9 +167,9 @@ function ncrPack(a, d, urls, only) {
       <tr><th>Description of non-conformity</th><td colspan="4"><b>(${esc(n.clause || d.ncrClause)})</b><br><i>${esc(n.requirement || d.ncrRequirement)}</i><br><br>${esc(n.description)}</td></tr>
       <tr><th>Prepared by</th><td colspan="2"><b>Name:</b> ${esc(((n.sigs || {}).prepared || {}).name || lead.name || "")}<br><b>Position:</b> ${esc(lead.position || "Corporate HSE Auditor")}</td><td colspan="2"><b>Signature:</b> ${sigCell(n, "prepared")}</td></tr>
       <tr><th>Root causes</th><td colspan="4">${ROOT_CAUSES.map(r => `${box((n.root_causes || []).includes(r))}${esc(r)}`).join("&nbsp;&nbsp;&nbsp;")}${n.other_cause ? ` (${esc(n.other_cause)})` : ""}</td></tr>
-      <tr><th>Corrective / preventive action requirements</th><td colspan="2">${esc(n.action_required || "")}</td><td colspan="2" class="ph-cell"><b>Evidence photos</b><br>${(n.photos || []).slice(0, 2).map(id => urls[id] ? `<img src="${urls[id]}" alt="NCR photo">` : "").join("")}</td></tr>
+      <tr><th>Corrective / preventive action requirements</th><td colspan="2">${esc(n.action_required || "")}</td><td colspan="2" class="ph-cell"><b>Evidence photos</b><br>${(n.photos || []).map(id => urls[id] ? `<img src="${urls[id]}" alt="NCR photo">` : "").join("")}</td></tr>
       <tr><th>Corrective / preventive action responsible</th><td colspan="2"><b>Name:</b> ${esc(n.responsible_name || "")}<br><b>Position:</b> ${esc(n.responsible_position || "")}</td><td colspan="2"><b>Date:</b> ${esc(fmtDate(((n.sigs || {}).responsible || {}).date) || "")}<br><b>Signature:</b> ${sigCell(n, "responsible")}</td></tr>
-      <tr><th>Corrective action taken</th><td colspan="2">${esc(n.ca_text || "")}${n.ca_date ? `<br><small>${esc(fmtDate(n.ca_date))}</small>` : ""}</td><td colspan="2" class="ph-cell">${(n.ca_photos || []).slice(0, 2).map(id => urls[id] ? `<img src="${urls[id]}" alt="Evidence photo">` : "").join("")}</td></tr>
+      <tr><th>Corrective action taken</th><td colspan="2">${esc(n.ca_text || "")}${n.ca_date ? `<br><small>${esc(fmtDate(n.ca_date))}</small>` : ""}</td><td colspan="2" class="ph-cell">${(n.ca_photos || []).map(id => urls[id] ? `<img src="${urls[id]}" alt="Evidence photo">` : "").join("")}</td></tr>
       <tr><th>Follow up for complying by</th><td colspan="2"><b>Name:</b> ${esc(n.followup_name || "")}<br><b>Position:</b> ${esc(n.followup_position || "")}</td><td colspan="2"><b>Date:</b> ${esc(fmtDate(n.followup_date || ((n.sigs || {}).followup || {}).date) || "")}<br><b>Signature:</b> ${sigCell(n, "followup")}</td></tr>
       <tr><th>Closure approved by (Auditor)</th><td colspan="2"><b>Name:</b> ${esc(((n.sigs || {}).approver || {}).name || "")}<br><b>Position:</b> Corporate HSE Auditor</td><td colspan="2"><b>Date:</b> ${esc(fmtDate(((n.sigs || {}).approver || {}).date) || "")}<br><b>Signature:</b> ${sigCell(n, "approver")}</td></tr>
     </tbody></table>
