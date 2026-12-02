@@ -1,8 +1,9 @@
 // List of audits for one audit type.
 import * as M from "../model.js";
 import { setTitle, setActions, go, link } from "../app.js";
-import { esc, ICON, fmtDate, toast, confirmBox } from "../ui.js";
-import { mtag, auditChip, projectOptions } from "../components.js";
+import { esc, ICON, fmtDate, toast, confirmBox, todayISO } from "../ui.js";
+import { GRADES } from "../templates.js";
+import { mtag, auditChip, projectOptions, monthName } from "../components.js";
 import { startAudit } from "../widgets.js";
 
 export async function render(ctx) {
@@ -19,7 +20,8 @@ export async function render(ctx) {
   }
   const selBtn = () => { const b = bar && bar.querySelector("#delsel"); if (!b) return; b.hidden = !sel.size; b.textContent = `Delete ${sel.size} audit${sel.size === 1 ? "" : "s"}`; };
   const years = [...new Set(all.map(a => a.date.slice(0, 4)))].sort().reverse();
-  let f = { project: query.project || "", status: query.status || "", year: query.year || "", q: "" };
+  let f = { project: query.project || "", status: query.status || "", year: query.year || "", q: "", grade: query.grade || "", month: query.month || "", unsent: query.unsent || "" };
+  const today = todayISO();
   view.innerHTML = `
     <div class="filters" style="margin-bottom:14px">
       <input type="search" id="q" placeholder="Search ref or project" aria-label="Search">
@@ -28,11 +30,16 @@ export async function render(ctx) {
       <select id="fy" aria-label="Year"><option value="">All years</option>${years.map(y => `<option>${y}</option>`).join("")}</select>
       <span class="muted small" id="cnt"></span>
     </div>
+    <div class="row dchips" id="dchip" style="margin:-4px 0 12px;gap:8px"></div>
     <div class="panel" style="padding:0"><div class="tscroll"><table class="tbl"><thead><tr>${canSel ? `<th class="c-sel"><input type="checkbox" id="selall" aria-label="Select all audits shown"></th>` : ""}<th>Ref</th><th>Project</th><th>Date</th><th>Lead auditor</th><th>Status</th><th>NCRs</th><th style="text-align:right">Score</th></tr></thead><tbody id="rows"></tbody></table></div></div>`;
   view.querySelector("#fs").value = f.status;
   const draw = () => {
     const q = f.q.toLowerCase();
+    const g = GRADES.find(x => x.code === f.grade);
+    view.querySelector("#dchip").innerHTML = [g && ["grade", `Grade: ${g.label}`], f.month && ["month", `Month: ${monthName(+f.month)}`], f.unsent && ["unsent", "Report not sent after 7 days"]].filter(Boolean)
+      .map(([k, l]) => `<button type="button" class="chip-x" data-clear="${k}">${esc(l)} <span aria-hidden="true">×</span><span class="sr">Clear</span></button>`).join("");
     const list = all.filter(a => (!f.project || a.project_id === f.project) && (!f.status || a.status === f.status) && (!f.year || a.date.startsWith(f.year)) &&
+      (!f.grade || (M.finished(a) && (M.score(a).grade || {}).code === f.grade)) && (!f.month || +a.date.slice(5, 7) === +f.month) && (!f.unsent || M.sendOverdue(a, today)) &&
       (!q || a.ref.toLowerCase().includes(q) || M.project(a.project_id).name.toLowerCase().includes(q)));
     view.querySelector("#cnt").textContent = `${list.length} audit${list.length === 1 ? "" : "s"}`;
     view.querySelector("#rows").innerHTML = list.length ? list.map(a => {
@@ -41,6 +48,8 @@ export async function render(ctx) {
       return `<tr class="click" data-a="${esc(a.id)}">${canSel ? `<td class="c-sel">${M.canDeleteAudit(a) ? `<input type="checkbox" data-sel="${esc(a.id)}" ${sel.has(a.id) ? "checked" : ""} aria-label="Select ${esc(a.ref)}">` : ""}</td>` : ""}<td class="ref c-ref">${esc(a.ref)}</td><td class="wrap c-wide"><b style="font-weight:600">${esc(p.name)}</b><br><span class="muted small">${esc(p.code)}, ${esc(p.city)}</span></td><td class="nowrap">${esc(fmtDate(a.date))}</td><td>${esc(lead ? lead.name : (a.auditors[0] || {}).name || "")}</td><td>${auditChip(a)}</td><td class="num nowrap">${ns.length}${open ? ` <span class="muted small">(${open} open)</span>` : ""}</td><td class="c-end" style="text-align:right">${mtag(M.score(a).total)}</td></tr>`;
     }).join("") : `<tr><td colspan="${canSel ? 8 : 7}"><div class="empty"><h3>No audits match</h3><p>${all.length ? "Change the filters." : `Start the first ${esc(def.short)} audit.`}</p></div></td></tr>`;
   };
+  view.querySelector("#fy").value = f.year;
+  view.querySelector("#dchip").addEventListener("click", e => { const b = e.target.closest("[data-clear]"); if (b) { f[b.dataset.clear] = ""; draw(); } });
   view.querySelector("#q").addEventListener("input", e => { f.q = e.target.value; draw(); });
   view.querySelector("#fp").addEventListener("change", e => { f.project = e.target.value; draw(); });
   view.querySelector("#fs").addEventListener("change", e => { f.status = e.target.value; draw(); });
