@@ -17,22 +17,34 @@ async function photoData(id) { const p = await S.getPhoto(id); return p ? blobTo
 async function logoData() { try { const r = await fetch("assets/orascom-logo.png"); return blobToB64(await r.blob()); } catch (e) { return null; } }
 function imgSize(dataUrl) { return new Promise(ok => { const i = new Image(); i.onload = () => ok({ w: i.naturalWidth, h: i.naturalHeight }); i.onerror = () => ok({ w: 4, h: 3 }); i.src = dataUrl; }); }
 
-// Extra photos under a row, four across (columns B, D, F and H), so every photo is in the file.
-async function photoRows(wb, ws, ids, r, label) {
-  const spots = [1.05, 3.05, 5.05, 7.05];
-  for (let i = 0; i < ids.length; i += 4) {
-    ws.mergeCells(r, 2, r, 9);
-    const c = ws.getCell(r, 1); c.value = i === 0 ? label : ""; cellStyle(c, { size: 9 });
-    for (let k = 2; k <= 9; k++) ws.getCell(r, k).border = border;
-    ws.getRow(r).height = 92;
-    for (const [j, id] of ids.slice(i, i + 4).entries()) {
+// Extra photos under a row: five across, evenly spaced from column B, so every photo is in the file.
+const REPORT_COLS = [5, 34, 18, 16, 16, 24, 10, 18, 12];
+const colPx = w => Math.round(w * 7 + 5);
+function anchorAt(x, row) { // pixel from the left edge of column A -> exact anchor (column + offset in EMU)
+  let left = 0, c = 0;
+  for (; c < REPORT_COLS.length - 1; c++) { const w = colPx(REPORT_COLS[c]); if (x < left + w) break; left += w; }
+  return { nativeCol: c, nativeColOff: Math.round((x - left) * 9525), nativeRow: row, nativeRowOff: 9525 * 8 };
+}
+async function photoRows(wb, ws, ids, r) {
+  const per = 5, start = colPx(REPORT_COLS[0]) + 8, step = 192, h = 128;
+  for (let i = 0; i < ids.length; i += per) {
+    ws.mergeCells(r, 1, r, 9);
+    const c = ws.getCell(r, 1); c.value = ""; c.border = border;
+    ws.getRow(r).height = 104;
+    for (const [k, id] of ids.slice(i, i + per).entries()) {
       const ph = await photoData(id); if (!ph) continue;
-      const sz = await imgSize(ph); const h = 112, w = Math.min(160, Math.round(h * sz.w / sz.h));
-      ws.addImage(wb.addImage({ base64: ph, extension: "jpeg" }), { tl: { col: spots[j], row: r - 1 + 0.08 }, ext: { width: w, height: h } });
+      const sz = await imgSize(ph); const w = Math.min(180, Math.round(h * sz.w / sz.h));
+      ws.addImage(wb.addImage({ base64: ph, extension: "jpeg" }), { tl: anchorAt(start + k * step, r - 1), ext: { width: w, height: h } });
     }
     r++;
   }
   return r;
+}
+// Row height (points) that fits wrapped text in a column of the given width.
+function fitHeight(text, widthChars, min = 18) {
+  const per = Math.max(8, Math.floor(widthChars * 0.95));
+  const lines = String(text || "").split("\n").reduce((n, l) => n + Math.max(1, Math.ceil(l.length / per)), 0);
+  return Math.max(min, lines * 13 + 8);
 }
 function cellStyle(c, { bold = false, fill = null, color = null, wrap = true, size = 10, align = "left" } = {}) {
   c.font = { name: "Calibri", size, bold, color: color ? { argb: color } : undefined };
@@ -123,11 +135,11 @@ export async function excelReport(a) {
     for (const [i, n] of ncrs.entries()) {
       const vals = [i + 1, `${n.description}\n(${n.ref})`, n.classification, n.location || "", [...(n.root_causes || []), n.other_cause].filter(Boolean).join(", "), "", n.severity + (n.repeated ? " (repeated)" : ""), [n.responsible_name, n.responsible_position].filter(Boolean).join("\n"), fmtDate(n.due_date)];
       vals.forEach((v, j) => { const c = ws.getCell(r, j + 1); c.value = v; cellStyle(c, { fill: j === 6 && n.severity === "Serious" ? "FFFDE8E7" : null }); });
-      ws.getRow(r).height = 96;
+      ws.getRow(r).height = Math.max(96, fitHeight(vals[1], 34), fitHeight(vals[7], 18));
       const ph = n.photos && n.photos[0] ? await photoData(n.photos[0]) : null;
       if (ph) { const sz = await imgSize(ph); const h = 118, w = Math.min(165, Math.round(h * sz.w / sz.h)); ws.addImage(wb.addImage({ base64: ph, extension: "jpeg" }), { tl: { col: 5.05, row: r - 1 + 0.06 }, ext: { width: w, height: h } }); }
       r++;
-      if ((n.photos || []).length > 1) r = await photoRows(wb, ws, n.photos.slice(1), r, `N° ${i + 1}, more photos`);
+      if ((n.photos || []).length > 1) r = await photoRows(wb, ws, n.photos.slice(1), r);
     }
     if (!ncrs.length) { ws.mergeCells(r, 1, r, 9); ws.getCell(r, 1).value = "No violations recorded."; r++; }
     r++;
@@ -135,8 +147,8 @@ export async function excelReport(a) {
     headerRow(ws, r, ["#", "Subject", "Classification", "Examples of good practice"]); ws.mergeCells(r, 4, r, 9); r++;
     for (const [i, g] of goods.entries()) {
       [i + 1, g.subject, g.classification || "", g.example || ""].forEach((v, j) => { const c = ws.getCell(r, j + 1); c.value = v; cellStyle(c); }); ws.mergeCells(r, 4, r, 9);
-      ws.getRow(r).height = Math.max(18, Math.ceil(Math.max(String(g.example || "").length / 95, String(g.subject || "").length / 30)) * 14 + 6); r++;
-      if ((g.photos || []).length) r = await photoRows(wb, ws, g.photos, r, "Photos");
+      ws.getRow(r).height = Math.max(fitHeight(g.example, 96), fitHeight(g.subject, 34)); r++;
+      if ((g.photos || []).length) r = await photoRows(wb, ws, g.photos, r);
     }
     // General view photos
     if ((a.photos || []).length) {
@@ -150,7 +162,9 @@ export async function excelReport(a) {
     titleBlock(wb, ap, logoId, d.id === "full" ? "HSE Performance Appraisal Form" : d.checklistTitle, d.formRef, d.formRev, 5);
     let q = 4; const partCells = [];
     ap.getCell(q, 1).value = "Project"; ap.getCell(q, 2).value = `${p.name} (${p.code}), ${fmtDate(a.date)}`; ap.getCell(q, 1).font = { bold: true }; q += 2;
-    ap.mergeCells(q, 1, q, 5); ap.getCell(q, 1).value = d.countScore ? "Yes = 100, No = 0. N/A checks are left out. The score is the share of Yes among the checks that apply." : "Rating is 0-100%. N/A items are left out and their weight goes to the other items. 0% counts as zero."; ap.getCell(q, 1).font = { italic: true, size: 9 }; q += 2;
+    ap.mergeCells(q, 1, q, 5); ap.getCell(q, 1).value = d.countScore ? "Yes = 100, No = 0. N/A checks are left out. The score is the share of Yes among the checks that apply." : "Rating is 0-100%. N/A items are left out and their weight goes to the other items. 0% counts as zero."; ap.getCell(q, 1).font = { italic: true, size: 9 }; q += 1;
+    if (sc.fixed != null && !sc.ratedCount) { ap.mergeCells(q, 1, q, 5); const nt = ap.getCell(q, 1); nt.value = `Added from the original report${a.file_name ? " (" + a.file_name + ")" : ""}. Its grading sheet was for another visit, so the items are not rated here. The score below is the one written on the report.`; cellStyle(nt, { fill: "FFFFF4E0" }); nt.font = { size: 10, color: { argb: "FF7A4A05" } }; ap.getRow(q).height = 30; q += 1; }
+    q += 1;
     sc.parts.forEach(part => {
       const pd = d.parts.find(x => x.id === part.id);
       ap.mergeCells(q, 1, q, 5); const ph = ap.getCell(q, 1); ph.value = d.id === "full" ? `${part.code}: ${part.name} (${part.share}%)` : d.countScore ? `${part.name} (${part.items.length} checks)` : `${part.code}- ${part.name} (${part.share}%)`; cellStyle(ph, { bold: true, fill: NAVY, color: "FFFFFFFF" }); q++;
@@ -207,19 +221,19 @@ function regRow(n, i) {
     n.responsible_name || "", n.responsible_position || "", n.ca_text || "", fmtDate(n.ca_date), n.status === "Carried" ? "Repeated in next audit" : n.status, n.followup_name ? `${n.followup_name}${n.followup_date ? ", " + fmtDate(n.followup_date) : ""}` : "", M.NCR_STATE[st], onTime == null ? (st === "overdue" ? "Late" : "") : onTime ? "On time" : "Late", p.bu ? `${p.bu}${p.director ? ", " + p.director : ""}` : (p.director || "")];
 }
 function addRegisterSheet(wb, d, list, name = "Register") {
-  const ws = wb.addWorksheet(name, { views: [{ state: "frozen", ySplit: 1 }], pageSetup: { paperSize: 9, orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 0 } });
+  const ws = wb.addWorksheet(name, { views: [{ state: "frozen", ySplit: 1 }], pageSetup: { paperSize: 8, orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 0, margins: { left: 0.3, right: 0.3, top: 0.5, bottom: 0.5, header: 0.2, footer: 0.2 } } });
   headerRow(ws, 1, REG_COLS, [6, 30, 10, 18, 12, 12, 46, 20, 14, 18, 26, 20, 22, 20, 36, 14, 14, 22, 18, 10, 22]);
   ws.getRow(1).height = 42;
-  list.forEach((n, i) => { regRow(n, i).forEach((v, j) => { const c = ws.getCell(i + 2, j + 1); c.value = v; cellStyle(c, { fill: j === 18 ? (v === "Closed" ? "FFDDF3E6" : v === "Overdue" ? "FFFDE8E7" : null) : null }); }); });
+  list.forEach((n, i) => { regRow(n, i).forEach((v, j) => { const c = ws.getCell(i + 2, j + 1); c.value = v; cellStyle(c, { fill: j === 18 ? (v === "Closed" ? "FFDDF3E6" : v === "Overdue" ? "FFFDE8E7" : null) : null }); }); ws.getRow(i + 2).height = Math.max(fitHeight(n.description, 46), fitHeight(n.ca_text, 36)); });
   ws.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: REG_COLS.length } };
   const ref = S.settings().findingsFormRef;
   ws.headerFooter = { oddHeader: `&L${d.short} NCR register${ref ? `&RForm Ref.: ${ref}` : ""}`, oddFooter: "&LPrinted &D&RPage &P of &N" };
   return ws;
 }
 function addGoodSheet(wb, list) {
-  const ws = wb.addWorksheet("Good Practice");
+  const ws = wb.addWorksheet("Good Practice", { views: [{ state: "frozen", ySplit: 1 }], pageSetup: { paperSize: 9, orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 0 } });
   headerRow(ws, 1, ["Ser.", "Project", "Appraisal %", "Auditor", "Audit Date", "Subject", "Classification", "Example", "Project Director"], [6, 30, 10, 18, 12, 26, 22, 50, 20]);
-  list.forEach((g, i) => { const a = S.get(g.audit_id); const p = M.project(g.project_id); const s = a ? M.score(a).total : null; [i + 1, p.name, s == null ? "" : Math.round(s * 10) / 10, a ? ((a.auditors || [])[0] || {}).name || "" : "", fmtDate(g.date), g.subject, g.classification || "", g.example || "", p.director || ""].forEach((v, j) => { const c = ws.getCell(i + 2, j + 1); c.value = v; cellStyle(c); }); });
+  list.forEach((g, i) => { const a = S.get(g.audit_id); const p = M.project(g.project_id); const s = a ? M.score(a).total : null; [i + 1, p.name, s == null ? "" : Math.round(s * 10) / 10, a ? ((a.auditors || [])[0] || {}).name || "" : "", fmtDate(g.date), g.subject, g.classification || "", g.example || "", p.director || ""].forEach((v, j) => { const c = ws.getCell(i + 2, j + 1); c.value = v; cellStyle(c); }); ws.getRow(i + 2).height = Math.max(fitHeight(g.example, 50), fitHeight(g.subject, 26)); });
 }
 
 export async function registerExcel(mod, list) {
